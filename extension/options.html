@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>FocusGuard — Ajustes</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>FocusGuard</h1>
+      <p class="lead">Tu guardián del foco. Bloquea distracciones, construye tu racha.</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">Racha actual</div>
+        <div class="stat-value">🔥 <span id="streak">0</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Mejor racha</div>
+        <div class="stat-value">🏆 <span id="best">0</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Minutos hoy</div>
+        <div class="stat-value">⌛ <span id="today">0</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Bloqueos prevenidos</div>
+        <div class="stat-value">🛡️ <span id="prevented">0</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Total breaks</div>
+        <div class="stat-value">💔 <span id="breaks">0</span></div>
+      </div>
+    </section>
+
+    <section class="perm">
+      <h2>🔒 Bloqueo permanente</h2>
+      <p>Estos sitios están bloqueados de forma definitiva por diseño. La única forma de revertirlo es desinstalar la extensión.</p>
+      <ul id="permList"></ul>
+    </section>
+
+    <footer>
+      <p>Abre el popup en la barra de Chrome para gestionar bloques horarios y webs editables.</p>
+      <p class="version">v1.0.0</p>
+    </footer>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

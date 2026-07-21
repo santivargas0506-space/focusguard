@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>FocusGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">FocusGuard</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="status">Estado</button>
+    <button class="tab" data-tab="focusboard">Focus Board</button>
+    <button class="tab" data-tab="schedules">Horarios</button>
+    <button class="tab" data-tab="sites">Webs</button>
+    <button class="tab" data-tab="settings">Ajustes</button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="status">
+      <div class="status-card" id="statusCard">
+        <div class="status-dot"></div>
+        <div class="status-text">Modo foco <span id="statusLabel">INACTIVO</span></div>
+      </div>
+      <div class="status-meta" id="statusMeta"></div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Racha</div>
+          <div class="kpi-value">🔥 <span id="kpiStreak">0</span></div>
+          <div class="kpi-sub">Mejor: <span id="kpiBest">0</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Minutos hoy</div>
+          <div class="kpi-value">⌛ <span id="kpiMinutes">0</span></div>
+          <div class="kpi-sub">Foco acumulado</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-label">Últimos 7 días</div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="info-card">
+        🔒 <strong id="permCount">3</strong> sitios bajo bloqueo permanente
+      </div>
+    </section>
+
+    <section class="panel" id="focusboard">
+      <h2>Focus Board</h2>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">YouTube hoy</div>
+          <div class="kpi-value">📺 <span id="kpiYoutubeMinutes">0</span></div>
+          <div class="kpi-sub">Minutos con la pestaña activa</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Descansos hoy</div>
+          <div class="kpi-value">☕ <span id="kpiYoutubeBreaks">0</span>/3</div>
+          <div class="kpi-sub" id="youtubeBreaksNote">Romper bloqueo en YouTube</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-label">Últimos 7 días en YouTube</div>
+        <div class="chart" id="chartYoutube"></div>
+      </div>
+      <div class="subsection">
+        <div class="subhead">Videos y playlists exentos</div>
+        <label class="row toggle">
+          <span>Restringir YouTube solo a estos videos/playlists</span>
+          <input type="checkbox" id="setYoutubeFocus" />
+        </label>
+        <form class="add-row" id="addYoutubeExemptForm">
+          <input type="text" id="youtubeExemptInput" placeholder="Link de video o playlist" autocomplete="off" />
+          <button class="btn btn-primary btn-sm" type="submit">Eximir</button>
+        </form>
+        <ul class="list" id="youtubeExemptList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="schedules">
+      <div class="panel-head">
+        <h2>Horarios</h2>
+        <button class="btn btn-primary btn-sm" id="addSchedule">+ Añadir bloque</button>
+      </div>
+      <ul class="list" id="scheduleList"></ul>
+    </section>
+
+    <section class="panel" id="sites">
+      <h2>Webs</h2>
+      <div class="subsection">
+        <div class="subhead">Bloqueo permanente</div>
+        <ul class="list" id="permanentList"></ul>
+      </div>
+      <div class="subsection">
+        <div class="subhead">Editables</div>
+        <form class="add-row" id="addSiteForm">
+          <input type="text" id="siteInput" placeholder="ejemplo.com" autocomplete="off" />
+          <button class="btn btn-primary btn-sm" type="submit">Añadir</button>
+        </form>
+        <div class="chips">
+          <button class="chip" type="button" data-preset="social">Redes sociales</button>
+          <button class="chip" type="button" data-preset="video">Vídeo</button>
+          <button class="chip" type="button" data-preset="news">Noticias</button>
+        </div>
+        <ul class="list" id="siteList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="settings">
+      <h2>Ajustes</h2>
+      <label class="row toggle">
+        <span>Mensajes motivacionales</span>
+        <input type="checkbox" id="setMessages" />
+      </label>
+      <label class="row toggle">
+        <span>Sonido</span>
+        <input type="checkbox" id="setSound" />
+      </label>
+      <div class="row-group">
+        <button class="btn btn-ghost btn-block" id="exportBtn">Exportar JSON</button>
+        <button class="btn btn-ghost btn-block" id="importBtn">Importar JSON</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+      <div class="row-group">
+        <button class="btn btn-warning btn-block" id="resetStreak">Resetear racha</button>
+        <button class="btn btn-warning btn-block" id="resetAll">Restablecer todo</button>
+      </div>
+      <div class="perm-section">
+        <div class="perm-title">🔒 Bloqueo permanente</div>
+        <ul class="perm-list" id="permInfoList"></ul>
+        <p class="perm-note">Estos sitios están bloqueados de forma definitiva por diseño. La única forma de revertirlo es desinstalar la extensión.</p>
+      </div>
+      <footer class="footer">
+        <span>v2.0.0</span>
+        <span>FocusGuard</span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="modal" id="scheduleModal" hidden>
+    <div class="modal-card">
+      <h3 id="scheduleModalTitle">Nuevo bloque</h3>
+      <label class="field">
+        <span>Nombre</span>
+        <input type="text" id="schedName" placeholder="Mañana profunda" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Inicio</span>
+          <input type="time" id="schedStart" />
+        </label>
+        <label class="field">
+          <span>Fin</span>
+          <input type="time" id="schedEnd" />
+        </label>
+      </div>
+      <div class="field">
+        <span>Días</span>
+        <div class="days" id="schedDays">
+          <button type="button" data-day="1">L</button>
+          <button type="button" data-day="2">M</button>
+          <button type="button" data-day="3">X</button>
+          <button type="button" data-day="4">J</button>
+          <button type="button" data-day="5">V</button>
+          <button type="button" data-day="6">S</button>
+          <button type="button" data-day="0">D</button>
+        </div>
+        <div class="day-presets">
+          <button type="button" data-preset="lv">L–V</button>
+          <button type="button" data-preset="sd">S–D</button>
+          <button type="button" data-preset="all">Todos</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelSchedule">Cancelar</button>
+        <button class="btn btn-primary" id="saveSchedule">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

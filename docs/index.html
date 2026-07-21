@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FocusGuard — Tu guardián del foco</title>
+<meta name="description" content="Extensión de Chrome que bloquea webs distractoras por horario, con rachas y un bloqueo permanente e irreversible. Sin servidores, 100% local. Open source (MIT)." />
+<meta property="og:title" content="FocusGuard — Tu guardián del foco" />
+<meta property="og:description" content="Bloquea distracciones, construye tu racha. Con bloqueo permanente e irreversible para las apps que de verdad te roban el día." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #07100c;
+    --bg-2: #0c1712;
+    --card: #101d16;
+    --card-2: #13241b;
+    --line: #1e3527;
+    --text: #e8f3ec;
+    --muted: #8fa89a;
+    --green: #34d399;
+    --green-bright: #4ade80;
+    --amber: #f5b13d;
+    --amber-soft: #3a2c12;
+    --radius: 18px;
+    --maxw: 1080px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  section { position: relative; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(7,16,12,0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; }
+  .brand .dot { width: 13px; height: 13px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(52,211,153,0.18), 0 0 18px var(--green); }
+  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 0.92rem; color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 600; font-size: 0.94rem; padding: 11px 20px; border-radius: 999px;
+    border: 1px solid transparent; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary { background: var(--green); color: #052012; box-shadow: 0 8px 26px -8px rgba(52,211,153,0.7); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -8px rgba(52,211,153,0.75); }
+  .btn-ghost { background: transparent; border-color: var(--line); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--green); color: var(--green-bright); }
+  .nav-links .btn { padding: 9px 18px; }
+
+  /* HERO */
+  .hero { padding: 92px 0 70px; text-align: center; }
+  .hero::before {
+    content: ""; position: absolute; top: -140px; left: 50%; transform: translateX(-50%);
+    width: 720px; height: 520px; max-width: 120vw;
+    background: radial-gradient(closest-side, rgba(52,211,153,0.22), rgba(52,211,153,0.05) 55%, transparent 75%);
+    pointer-events: none; z-index: 0;
+  }
+  .hero .wrap { position: relative; z-index: 1; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600;
+    color: var(--green-bright); background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.28);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 26px; letter-spacing: .01em;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 6.5vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em;
+    font-weight: 900; margin-bottom: 22px;
+  }
+  h1 .g { background: linear-gradient(120deg, var(--green-bright), #7bf3b4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: clamp(1.05rem, 2.4vw, 1.32rem); color: var(--muted); max-width: 640px; margin: 0 auto 36px; }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 42px; }
+  .badge { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); background: var(--card); padding: 7px 13px; border-radius: 999px; font-weight: 500; }
+  .badge b { color: var(--text); font-weight: 600; }
+
+  /* BLOCK-SCREEN MOCKUP */
+  .mock-wrap { margin-top: 62px; display: flex; justify-content: center; }
+  .mock {
+    width: min(560px, 100%); background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line); border-radius: 24px; padding: 42px 34px; text-align: center;
+    box-shadow: 0 40px 90px -40px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.03); position: relative; overflow: hidden;
+  }
+  .mock::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(52,211,153,0.12), transparent 60%); }
+  .mock > * { position: relative; z-index: 1; }
+  .mock .lock { font-size: 2.4rem; margin-bottom: 10px; }
+  .mock .count { font-size: 3.4rem; font-weight: 900; letter-spacing: -0.04em; color: var(--green-bright); font-variant-numeric: tabular-nums; }
+  .mock .count-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .14em; margin-top: 4px; }
+  .mock .quote { margin: 26px auto 24px; font-size: 1.06rem; color: var(--text); max-width: 380px; font-weight: 500; }
+  .mock .stats { display: flex; justify-content: center; gap: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .mock .stat .v { font-size: 1.5rem; font-weight: 800; }
+  .mock .stat .l { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+  /* SECTION HEADERS */
+  .section-pad { padding: 78px 0; }
+  .eyebrow { color: var(--green); font-weight: 700; font-size: 0.82rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; text-align: center; }
+  h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); text-align: center; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 16px; }
+  .lead { text-align: center; color: var(--muted); max-width: 620px; margin: 0 auto 50px; font-size: 1.08rem; }
+
+  /* PROBLEM */
+  .problem { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .problem-quote { font-size: clamp(1.5rem, 3.6vw, 2.15rem); font-weight: 700; text-align: center; letter-spacing: -0.02em; max-width: 820px; margin: 0 auto; line-height: 1.3; }
+  .problem-quote .hl { color: var(--green-bright); }
+  .problem-note { text-align: center; color: var(--muted); margin-top: 24px; font-size: 1.05rem; }
+
+  /* FEATURES GRID */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; transition: transform .18s ease, border-color .18s ease; }
+  .feature:hover { transform: translateY(-4px); border-color: rgba(52,211,153,0.4); }
+  .feature .ico { font-size: 1.7rem; margin-bottom: 14px; display: block; }
+  .feature h3 { font-size: 1.12rem; margin-bottom: 8px; font-weight: 700; letter-spacing: -0.01em; }
+  .feature p { color: var(--muted); font-size: 0.96rem; }
+
+  /* PERMANENT BLOCK */
+  .permanent { background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+  .perm-card {
+    max-width: 860px; margin: 0 auto; background: var(--card); border: 1px solid var(--amber);
+    border-radius: 22px; padding: 44px; position: relative; overflow: hidden;
+  }
+  .perm-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 100% 0%, rgba(245,177,61,0.12), transparent 55%); }
+  .perm-card > * { position: relative; z-index: 1; }
+  .perm-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .perm-head .lk { font-size: 1.6rem; }
+  .perm-card h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .perm-card > p { color: var(--muted); margin-bottom: 26px; font-size: 1.04rem; }
+  .perm-domains { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+  .perm-domains span { font-family: ui-monospace, monospace; font-size: 0.9rem; background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,177,61,0.35); padding: 8px 15px; border-radius: 10px; font-weight: 600; }
+  .perm-rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .perm-rule { display: flex; gap: 12px; align-items: flex-start; }
+  .perm-rule .r-ico { font-size: 1.15rem; flex-shrink: 0; }
+  .perm-rule b { display: block; font-size: 0.98rem; }
+  .perm-rule span { color: var(--muted); font-size: 0.9rem; }
+
+  /* ARCHITECTURE */
+  .arch { background: var(--bg-2); border-top: 1px solid var(--line); }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 30px; }
+  .pillar { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .pillar .n { font-family: ui-monospace, monospace; color: var(--green); font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; }
+  .pillar h4 { font-size: 1.05rem; margin-bottom: 8px; }
+  .pillar p { color: var(--muted); font-size: 0.92rem; }
+  .arch-note { max-width: 760px; margin: 0 auto; text-align: center; color: var(--muted); font-size: 0.98rem; }
+  .arch-note code { font-family: ui-monospace, monospace; color: var(--green-bright); background: var(--card); padding: 3px 8px; border-radius: 6px; font-size: 0.86rem; border: 1px solid var(--line); }
+
+  /* INSTALL */
+  .steps { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
+  .step { display: flex; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+  .step:last-child { border-bottom: none; }
+  .step .num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); color: var(--green-bright); font-weight: 800; display: grid; place-items: center; font-size: 0.95rem; }
+  .step .txt { padding-top: 4px; }
+  .step .txt code { font-family: ui-monospace, monospace; background: var(--card); padding: 2px 7px; border-radius: 5px; font-size: 0.85rem; border: 1px solid var(--line); color: var(--green-bright); }
+  .install-cta { text-align: center; margin-top: 44px; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--line); padding: 44px 0; text-align: center; color: var(--muted); font-size: 0.92rem; background: var(--bg-2); }
+  footer .brand { justify-content: center; margin-bottom: 14px; color: var(--text); }
+  footer a { color: var(--green); font-weight: 500; }
+  footer .made { margin-top: 10px; font-size: 0.86rem; }
+
+  @media (max-width: 820px) {
+    .grid, .pillars, .perm-rules { grid-template-columns: 1fr; }
+    .nav-links a:not(.btn) { display: none; }
+    .hero { padding: 64px 0 50px; }
+    .perm-card { padding: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> FocusGuard</div>
+    <div class="nav-links">
+      <a href="#features">Qué hace</a>
+      <a href="#permanente">Bloqueo permanente</a>
+      <a href="#como">Cómo funciona</a>
+      <a class="btn btn-primary" href="https://github.com/santivargas0506-space/focusguard">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="pill">🛡️ Reto · Claude Code para no programadores</span>
+    <h1>Tu guardián del<br /><span class="g">foco.</span></h1>
+    <p class="sub">Bloquea las webs que te roban el día por horario, construye tu racha, y activa un bloqueo permanente <b>que ni tú puedes desactivar</b>.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#instalar">📦 Instalar gratis</a>
+      <a class="btn btn-ghost" href="https://github.com/santivargas0506-space/focusguard">Ver código en GitHub</a>
+    </div>
+    <div class="badges">
+      <span class="badge"><b>Manifest V3</b></span>
+      <span class="badge"><b>0</b> dependencias</span>
+      <span class="badge"><b>100%</b> local</span>
+      <span class="badge">Licencia <b>MIT</b></span>
+      <span class="badge">Hecho con <b>Claude Code</b></span>
+    </div>
+
+    <div class="mock-wrap">
+      <div class="mock">
+        <div class="lock">🛡️</div>
+        <div class="count">04:12</div>
+        <div class="count-label">Modo foco activo</div>
+        <p class="quote">"Cada bloqueo cumplido es un voto por la persona que quieres ser."</p>
+        <div class="stats">
+          <div class="stat"><div class="v">🔥 7</div><div class="l">Racha</div></div>
+          <div class="stat"><div class="v">⌛ 128</div><div class="l">Min. hoy</div></div>
+          <div class="stat"><div class="v">🔒 3</div><div class="l">Permanentes</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section class="problem section-pad">
+  <div class="wrap">
+    <p class="problem-quote">El bloqueo que puedes quitar en cinco segundos no es un bloqueo, <span class="hl">es una sugerencia.</span></p>
+    <p class="problem-note">FocusGuard parte de otra idea: el foco no se protege con voluntad, se protege con <b>fricción bien puesta</b>.</p>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="section-pad">
+  <div class="wrap">
+    <p class="eyebrow">Qué hace</p>
+    <h2>Todo lo que necesitas para blindar tu atención</h2>
+    <p class="lead">Cinco herramientas simples que trabajan juntas para que dejes de abrir lo que no querías abrir.</p>
+    <div class="grid">
+      <div class="feature"><span class="ico">🕒</span><h3>Bloqueo por horario</h3><p>Defines bloques por día (ej. 09:00–14:00, L–V). Dentro, las webs elegidas van a una pantalla de foco. Fuera, navegas normal.</p></div>
+      <div class="feature"><span class="ico">🔥</span><h3>Rachas</h3><p>Cada día sin romper un bloqueo suma uno. Romperlo la resetea a cero. Simple y sorprendentemente motivador.</p></div>
+      <div class="feature"><span class="ico">🧱</span><h3>Fricción para romper</h3><p>Nada de un clic. Para saltarte un bloqueo tienes que escribir la palabra <code style="font-family:ui-monospace,monospace">ROMPER</code> y confirmar. Ganas 5 min y se vuelve a cerrar.</p></div>
+      <div class="feature"><span class="ico">📺</span><h3>Focus Board de YouTube</h3><p>YouTube no es todo o nada. Restríngelo solo a una lista blanca de videos y playlists que sí te sirven. Tope de 3 descansos al día.</p></div>
+      <div class="feature"><span class="ico">💬</span><h3>Mensajes que te hablan</h3><p>35 frases motivacionales rotan en la pantalla de bloqueo. Nada de regaños genéricos: son recordatorios de por qué lo hiciste.</p></div>
+      <div class="feature"><span class="ico">🔐</span><h3>100% privado</h3><p>Sin cuentas, sin servidores, sin API keys, sin telemetría. Todo vive en tu navegador. Exporta e importa tu config como JSON.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERMANENT -->
+<section id="permanente" class="permanent section-pad">
+  <div class="wrap">
+    <p class="eyebrow" style="color:var(--amber)">La función que lo cambia todo</p>
+    <h2>Bloqueo permanente — el punto de no retorno</h2>
+    <p class="lead">Para las apps que ya sabes que no puedes controlar "solo cinco minutos".</p>
+    <div class="perm-card">
+      <div class="perm-head"><span class="lk">🔒</span><h3>Sin marcha atrás, a propósito</h3></div>
+      <p>Tres dominios quedan bloqueados de forma definitiva. No hay botón para desactivarlos desde la interfaz.</p>
+      <div class="perm-domains"><span>instagram.com</span><span>tiktok.com</span><span>facebook.com</span></div>
+      <div class="perm-rules">
+        <div class="perm-rule"><span class="r-ico">⏰</span><div><b>Ignora horarios</b><span>Aplica 24/7, haya o no un bloque activo.</span></div></div>
+        <div class="perm-rule"><span class="r-ico">🚫</span><div><b>Sin botón "Romper"</b><span>No hay descanso de 5 minutos. Sin excepciones.</span></div></div>
+        <div class="perm-rule"><span class="r-ico">🗑️</span><div><b>No se puede eliminar</b><span>Ni desde el popup ni con "Restablecer todo".</span></div></div>
+        <div class="perm-rule"><span class="r-ico">🚪</span><div><b>Única salida</b><span>Desinstalar la extensión. A propósito.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="como" class="arch section-pad">
+  <div class="wrap">
+    <p class="eyebrow">Cómo funciona por dentro</p>
+    <h2>Una sola función decide todo</h2>
+    <p class="lead">La decisión de diseño de la que estoy más orgulloso: la navegación real y la interna de YouTube nunca divergen.</p>
+    <div class="pillars">
+      <div class="pillar"><div class="n">01 · declarativeNetRequest</div><h4>Bloqueos incondicionales</h4><p>Reglas dinámicas para lo que se bloquea sí o sí: permanentes y dominios con horario activo.</p></div>
+      <div class="pillar"><div class="n">02 · webNavigation</div><h4>Navegación directa</h4><p>Intercepta pegar una URL, un link externo o una pestaña nueva hacia dominios con excepciones.</p></div>
+      <div class="pillar"><div class="n">03 · content script</div><h4>SPA de YouTube</h4><p>Reporta cuando cambias de video sin recargar, y lo evalúa con exactamente la misma función.</p></div>
+    </div>
+    <p class="arch-note">Orden de decisión duro y auditable: <code>permanente → horario+excepción → horario simple → permitir</code>. Todo sobre <code>chrome.alarms</code> y <code>chrome.storage.local</code> con esquema versionado. Manifest V3 puro, cero librerías, lógica de decisión en funciones puras con 34 tests fríos.</p>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="instalar" class="section-pad">
+  <div class="wrap">
+    <p class="eyebrow">Instalación</p>
+    <h2>En marcha en 2 minutos</h2>
+    <p class="lead">Aún no está en la Chrome Web Store — se instala en modo desarrollador, que es igual de fácil.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div class="txt">Descarga o clona el repo: <code>git clone https://github.com/santivargas0506-space/focusguard.git</code></div></div>
+      <div class="step"><div class="num">2</div><div class="txt">Abre Chrome en <code>chrome://extensions</code>.</div></div>
+      <div class="step"><div class="num">3</div><div class="txt">Activa el <b>Modo de desarrollador</b> (arriba a la derecha).</div></div>
+      <div class="step"><div class="num">4</div><div class="txt">Pulsa <b>Cargar descomprimida</b> y elige la carpeta <code>extension/</code> (la que tiene <code>manifest.json</code>).</div></div>
+      <div class="step"><div class="num">5</div><div class="txt">Fija FocusGuard en la barra y empieza a construir tu racha. 🔥</div></div>
+    </div>
+    <div class="install-cta">
+      <a class="btn btn-primary" href="https://github.com/santivargas0506-space/focusguard">Descargar en GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> FocusGuard</div>
+    <p>Open source bajo licencia <a href="https://github.com/santivargas0506-space/focusguard/blob/main/LICENSE">MIT</a> · <a href="https://github.com/santivargas0506-space/focusguard">Código en GitHub</a></p>
+    <p class="made">Hecho con foco (y con Claude Code) por Santiago Vargas Garzón · Reto Claude Code para no programadores</p>
+  </div>
+</footer>
+
+</body>
+</html>

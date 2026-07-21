@@ -1,0 +1,26 @@
+# Dependencias
+node_modules/
+
+# Configuración local de Claude Code / editores
+.claude/
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs y temporales
+*.log
+*.tmp
+
+# Empaquetados
+*.zip
+*.rar
+dist/
+build/
+
+# Secretos / entorno (por si acaso — FocusGuard no usa ninguno)
+.env
+.env.local

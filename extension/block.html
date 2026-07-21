@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Modo foco</title>
+  <link rel="stylesheet" href="block.css">
+</head>
+<body>
+  <main class="stage">
+    <div class="orb" aria-hidden="true">
+      <svg viewBox="0 0 120 120" class="orb-svg" width="120" height="120">
+        <circle cx="60" cy="60" r="50" class="ring outer"/>
+        <circle cx="60" cy="60" r="32" class="ring middle"/>
+        <circle cx="60" cy="60" r="8" class="dot"/>
+      </svg>
+    </div>
+    <h1 class="title">
+      Estás en modo foco. <span class="title-secondary">Cada minuto cuenta.</span>
+    </h1>
+    <p class="permanent-subtitle" id="permanentSubtitle" hidden>
+      Decidiste, en tu mejor versión, que este sitio no entra en tu vida diaria.
+    </p>
+    <p class="motivational" id="motivational"></p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label" id="timeLabel">Tiempo restante</div>
+        <div class="card-value mono" id="countdown">--:--:--</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Racha</div>
+        <div class="card-value">🔥 <span id="streak">0</span></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Minutos hoy</div>
+        <div class="card-value">⌛ <span id="minutes">0</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="backBtn">Volver atrás</button>
+      <button class="btn btn-secondary" id="breakBtn" hidden>Romper bloqueo</button>
+      <p class="permanent-note" id="permanentNote" hidden>
+        Este sitio está bajo bloqueo permanente. No hay opción de desbloqueo.
+      </p>
+    </div>
+  </main>
+
+  <div class="modal" id="breakModal" hidden>
+    <div class="modal-card">
+      <div id="step1">
+        <h2>¿Seguro?</h2>
+        <p>Vas a perder tu racha de <strong id="streakLoss">0</strong> días.</p>
+        <p class="permanent-note" id="youtubeBreakNote" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelBreak">Cancelar</button>
+          <button class="btn btn-warning" id="continueBreak">Continuar</button>
+        </div>
+      </div>
+      <div id="step2" hidden>
+        <h2>Escribe <code>ROMPER</code> para confirmar</h2>
+        <input type="text" id="confirmInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ROMPER">
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelBreak2">Cancelar</button>
+          <button class="btn btn-warning" id="confirmBreak" disabled>Romper</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="block.js"></script>
+</body>
+</html>
